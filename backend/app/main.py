@@ -10,6 +10,7 @@ from fastapi.staticfiles import StaticFiles
 from app.db import get_db, init_db
 from app.db import repositories as repo
 from app.market import PriceCache, create_market_data_source, create_stream_router
+from app.routes.chat import router as chat_router
 from app.routes.health import router as health_router
 from app.routes.portfolio import router as portfolio_router
 from app.routes.watchlist import router as watchlist_router
@@ -47,6 +48,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(title="FinAlly", version="0.1.0", lifespan=lifespan)
 
+app.include_router(chat_router)
 app.include_router(health_router)
 app.include_router(portfolio_router)
 app.include_router(watchlist_router)
