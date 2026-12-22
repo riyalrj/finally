@@ -1,0 +1,11 @@
+.git
+.github
+.claude
+planning
+test
+db/finally.db
+node_modules
+__pycache__
+.env
+.pytest_cache
+.next
