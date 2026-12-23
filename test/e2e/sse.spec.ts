@@ -22,10 +22,10 @@ test.describe('SSE price stream', () => {
         const { value, done } = await reader.read();
         if (done) break;
         buffer += decoder.decode(value, { stream: true });
-        const dataMatch = buffer.match(/data: ({.+})\n/);
+        const dataMatch = buffer.match(/data: (\[.+\])\n/);
         if (dataMatch) {
           const parsed = JSON.parse(dataMatch[1]);
-          expect(typeof parsed).toBe('object');
+          expect(Array.isArray(parsed)).toBe(true);
           found = true;
         }
       }
@@ -59,7 +59,7 @@ test.describe('SSE price stream', () => {
           if (done) break;
           buffer += decoder.decode(value, { stream: true });
 
-          const dataMatch = buffer.match(/data: ({.+})\n/);
+          const dataMatch = buffer.match(/data: (\[.+\])\n/);
           if (dataMatch) {
             clearTimeout(timeout);
             reader.cancel();
@@ -74,10 +74,10 @@ test.describe('SSE price stream', () => {
     });
 
     const parsed = JSON.parse(data);
-    const tickers = Object.keys(parsed);
-    expect(tickers.length).toBeGreaterThan(0);
+    expect(Array.isArray(parsed)).toBe(true);
+    expect(parsed.length).toBeGreaterThan(0);
 
-    const first = parsed[tickers[0]];
+    const first = parsed[0];
     expect(first).toHaveProperty('ticker');
     expect(first).toHaveProperty('price');
     expect(typeof first.price).toBe('number');

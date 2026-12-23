@@ -82,6 +82,7 @@ def execute_trade(
             repo.delete_position(conn, user_id, ticker)
 
     trade = repo.record_trade(conn, user_id, ticker, side, quantity, current_price)
+    conn.commit()
 
     _record_portfolio_snapshot(conn, price_cache, user_id)
 
@@ -100,3 +101,4 @@ def _record_portfolio_snapshot(
         if price is not None:
             total += pos["quantity"] * price
     repo.record_snapshot(conn, user_id, total)
+    conn.commit()

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useEffect, useCallback } from "react";
-import type { ChatMessage, ChatActions } from "@/lib/types";
+import type { ChatMessage, TradeResult, WatchlistChangeResult } from "@/lib/types";
 import { sendChatMessage } from "@/lib/api";
 
 interface ChatPanelProps {
@@ -9,31 +9,34 @@ interface ChatPanelProps {
   onWatchlistChanged: () => void;
 }
 
-function ActionBadges({ actions }: { actions: ChatActions }) {
+function ActionBadges({ trades, watchlistChanges }: { trades?: TradeResult[]; watchlistChanges?: WatchlistChangeResult[] }) {
+  if ((!trades || trades.length === 0) && (!watchlistChanges || watchlistChanges.length === 0)) {
+    return null;
+  }
   return (
     <div className="flex flex-wrap gap-1 mt-1">
-      {actions.trades_executed?.map((trade, i) => (
+      {trades?.map((trade, i) => (
         <span
           key={i}
           className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono ${
-            trade.success
+            trade.status === "success"
               ? trade.side === "buy"
                 ? "bg-price-up/20 text-price-up"
                 : "bg-accent-purple/20 text-accent-purple"
               : "bg-price-down/20 text-price-down"
           }`}
         >
-          {trade.success ? "" : "FAILED: "}
+          {trade.status !== "success" ? "FAILED: " : ""}
           {trade.side.toUpperCase()} {trade.quantity} {trade.ticker}
           {trade.price ? ` @ $${trade.price.toFixed(2)}` : ""}
           {trade.error ? ` - ${trade.error}` : ""}
         </span>
       ))}
-      {actions.watchlist_changes?.map((change, i) => (
+      {watchlistChanges?.map((change, i) => (
         <span
           key={`w${i}`}
           className={`inline-block px-2 py-0.5 rounded text-[10px] font-mono ${
-            change.success
+            change.status === "success"
               ? "bg-accent-blue/20 text-accent-blue"
               : "bg-price-down/20 text-price-down"
           }`}
@@ -76,12 +79,20 @@ export function ChatPanel({ onTradeExecuted, onWatchlistChanged }: ChatPanelProp
 
     try {
       const response = await sendChatMessage(text);
-      setMessages((prev) => [...prev, response.message]);
+      const assistantMsg: ChatMessage = {
+        id: `assistant-${Date.now()}`,
+        role: "assistant",
+        content: response.message,
+        trades_executed: response.trades_executed,
+        watchlist_changes: response.watchlist_changes,
+        created_at: new Date().toISOString(),
+      };
+      setMessages((prev) => [...prev, assistantMsg]);
 
-      if (response.message.actions?.trades_executed?.some((t) => t.success)) {
+      if (response.trades_executed?.some((t) => t.status === "success")) {
         onTradeExecuted();
       }
-      if (response.message.actions?.watchlist_changes?.some((w) => w.success)) {
+      if (response.watchlist_changes?.some((w) => w.status === "success")) {
         onWatchlistChanged();
       }
     } catch (err) {
@@ -141,7 +152,7 @@ export function ChatPanel({ onTradeExecuted, onWatchlistChanged }: ChatPanelProp
               }`}
             >
               <div className="whitespace-pre-wrap">{msg.content}</div>
-              {msg.actions && <ActionBadges actions={msg.actions} />}
+              <ActionBadges trades={msg.trades_executed} watchlistChanges={msg.watchlist_changes} />
             </div>
           </div>
         ))}

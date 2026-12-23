@@ -1,6 +1,7 @@
 """Portfolio API routes."""
 
 from fastapi import APIRouter, Request
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 
 from app.db import repositories as repo
@@ -67,7 +68,7 @@ async def trade(request: Request, body: TradeRequest) -> dict:
             conn, price_cache, "default", body.ticker, body.side, body.quantity
         )
     except ValueError as e:
-        return {"error": str(e)}
+        return JSONResponse(status_code=400, content={"error": str(e)})
 
     portfolio = _build_portfolio(request)
     return {"trade": trade_result, "portfolio": portfolio}

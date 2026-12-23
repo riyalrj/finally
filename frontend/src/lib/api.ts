@@ -33,11 +33,13 @@ export async function executeTrade(trade: TradeRequest): Promise<TradeResponse> 
 }
 
 export async function fetchPortfolioHistory(): Promise<PortfolioSnapshot[]> {
-  return request<PortfolioSnapshot[]>("/portfolio/history");
+  const data = await request<{ snapshots: PortfolioSnapshot[] }>("/portfolio/history");
+  return data.snapshots;
 }
 
 export async function fetchWatchlist(): Promise<WatchlistItem[]> {
-  return request<WatchlistItem[]>("/watchlist");
+  const data = await request<{ tickers: WatchlistItem[] }>("/watchlist");
+  return data.tickers;
 }
 
 export async function addToWatchlist(ticker: string): Promise<void> {

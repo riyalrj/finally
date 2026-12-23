@@ -12,7 +12,7 @@ interface HeaderProps {
 
 export function Header({ portfolio, connectionStatus }: HeaderProps) {
   const totalValue = portfolio?.total_value ?? 0;
-  const cash = portfolio?.cash_balance ?? 0;
+  const cash = portfolio?.cash ?? 0;
 
   return (
     <header className="flex items-center justify-between px-6 py-3 bg-terminal-panel border-b-2 border-terminal-border">

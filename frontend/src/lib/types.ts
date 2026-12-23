@@ -19,7 +19,7 @@ export interface Position {
 }
 
 export interface Portfolio {
-  cash_balance: number;
+  cash: number;
   total_value: number;
   positions: Position[];
 }
@@ -31,12 +31,15 @@ export interface TradeRequest {
 }
 
 export interface TradeResponse {
-  id: string;
-  ticker: string;
-  side: "buy" | "sell";
-  quantity: number;
-  price: number;
-  executed_at: string;
+  trade: {
+    id: string;
+    ticker: string;
+    side: "buy" | "sell";
+    quantity: number;
+    price: number;
+    executed_at: string;
+  };
+  portfolio: Portfolio;
 }
 
 export interface WatchlistItem {
@@ -56,29 +59,31 @@ export interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  actions?: ChatActions | null;
+  trades_executed?: TradeResult[];
+  watchlist_changes?: WatchlistChangeResult[];
   created_at: string;
 }
 
-export interface ChatActions {
-  trades_executed?: {
-    ticker: string;
-    side: string;
-    quantity: number;
-    price: number;
-    success: boolean;
-    error?: string;
-  }[];
-  watchlist_changes?: {
-    ticker: string;
-    action: string;
-    success: boolean;
-    error?: string;
-  }[];
+export interface TradeResult {
+  ticker: string;
+  side: string;
+  quantity: number;
+  price: number;
+  status: string;
+  error?: string;
+}
+
+export interface WatchlistChangeResult {
+  ticker: string;
+  action: string;
+  status: string;
+  error?: string;
 }
 
 export interface ChatResponse {
-  message: ChatMessage;
+  message: string;
+  trades_executed: TradeResult[];
+  watchlist_changes: WatchlistChangeResult[];
 }
 
 export type ConnectionStatus = "connected" | "reconnecting" | "disconnected";

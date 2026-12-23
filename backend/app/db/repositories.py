@@ -31,7 +31,6 @@ def update_cash(conn: sqlite3.Connection, user_id: str, new_balance: float) -> N
         "UPDATE users_profile SET cash_balance = ? WHERE id = ?",
         (new_balance, user_id),
     )
-    conn.commit()
 
 
 # --- Watchlist ---
@@ -102,7 +101,6 @@ def upsert_position(
             quantity, avg_cost, _now(),
         ),
     )
-    conn.commit()
 
 
 def delete_position(conn: sqlite3.Connection, user_id: str, ticker: str) -> None:
@@ -110,7 +108,6 @@ def delete_position(conn: sqlite3.Connection, user_id: str, ticker: str) -> None
         "DELETE FROM positions WHERE user_id = ? AND ticker = ?",
         (user_id, ticker),
     )
-    conn.commit()
 
 
 # --- Trades ---
@@ -131,7 +128,6 @@ def record_trade(
            VALUES (?, ?, ?, ?, ?, ?, ?)""",
         (trade_id, user_id, ticker, side, quantity, price, executed_at),
     )
-    conn.commit()
     return {
         "id": trade_id,
         "user_id": user_id,
@@ -166,7 +162,6 @@ def record_snapshot(
            VALUES (?, ?, ?, ?)""",
         (snapshot_id, user_id, total_value, recorded_at),
     )
-    conn.commit()
     return {
         "id": snapshot_id,
         "user_id": user_id,
@@ -203,7 +198,6 @@ def save_message(
            VALUES (?, ?, ?, ?, ?, ?)""",
         (message_id, user_id, role, content, actions_json, created_at),
     )
-    conn.commit()
     return {
         "id": message_id,
         "user_id": user_id,

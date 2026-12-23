@@ -4,8 +4,11 @@
 planning
 test
 db/finally.db
-node_modules
-__pycache__
+**/node_modules
+**/__pycache__
 .env
-.pytest_cache
-.next
+**/.pytest_cache
+**/.next
+frontend/out
+backend/.venv
+*.pyc

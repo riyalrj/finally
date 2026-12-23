@@ -35,6 +35,7 @@ async def _snapshot_loop(
             await asyncio.sleep(interval)
             total = calculate_total_value(conn, price_cache, user_id)
             repo.record_snapshot(conn, user_id, total)
+            conn.commit()
             logger.debug("Recorded portfolio snapshot: %.2f", total)
         except asyncio.CancelledError:
             logger.info("Snapshot task cancelled")
